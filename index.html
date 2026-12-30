@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>情绪像天气——大学生常见困扰与情绪调节小卡片</title>
+
+<!--
+  《情绪像天气——大学生常见困扰与情绪调节小卡片》最终版。
+
+  开源致谢与许可：
+  - 天气色板与卡片效果改编自 mood-weather（作者 marikagura），MIT License。
+  - 呼吸练习互动形式参考 calmness（作者 remvze），MIT License。
+  - 文案与设计参考 Humanizer-zh（op7418）、qu-ai-wei（LifelongLazyLearner）、
+    frontend-design（Ilm-Alan）等开源 skill，均为 MIT License。
+
+  MIT License
+  Copyright (c) 2026 marikagura (mood-weather)
+  Copyright (c) 2024 MAZE (calmness)
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#F5EFE3;color:#24313B;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2F6B7A;outline-offset:2px}
+#bg{position:fixed;inset:0;z-index:0}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 4px}
+.brand{font-size:12px;letter-spacing:.3em;color:#40525C;font-weight:600;white-space:nowrap}
+.hbtns{display:flex;gap:8px;align-items:center}
+.pill{font-size:11px;padding:6px 12px;border:1px solid #D8CBB0;border-radius:999px;background:rgba(255,253,247,.85);color:#6B5B3E;min-height:32px}
+button.pill{transition:transform .15s cubic-bezier(.32,.72,0,1),background .2s}
+button.pill:active{transform:scale(.95)}
+#progressWrap{position:fixed;top:calc(48px + env(safe-area-inset-top));left:16px;right:16px;z-index:20;height:3px;border-radius:99px;background:rgba(47,107,122,.18);overflow:hidden}
+#progressBar{height:100%;width:0;border-radius:99px;background:#2F6B7A;transition:width .5s cubic-bezier(.32,.72,0,1)}
+#deck{position:fixed;inset:0;z-index:5;display:flex;transition:transform .58s cubic-bezier(.32,.72,0,1);touch-action:pan-y}
+.slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;padding:calc(62px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom))}
+.card{width:min(460px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:24px;padding:26px 22px 22px;background:#FFFDF7;border:1px solid #E4D9C4;box-shadow:0 18px 44px rgba(74,60,35,.14)}
+.card::-webkit-scrollbar{display:none}
+.slide.active .card>*{animation:rise .55s cubic-bezier(.32,.72,0,1) both}
+.slide.active .card>*:nth-child(2){animation-delay:.05s}.slide.active .card>*:nth-child(3){animation-delay:.1s}
+.slide.active .card>*:nth-child(4){animation-delay:.15s}.slide.active .card>*:nth-child(n+5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.active .card>*{animation:none}#deck{transition:none}}
+.kicker{font-size:11.5px;letter-spacing:.26em;color:#2F6B7A;font-weight:700;margin-bottom:8px}
+h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:46px;line-height:1.18;font-weight:700;letter-spacing:.02em}
+h2{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:26px;line-height:1.32;font-weight:700;margin-bottom:10px}
+h3{font-size:15.5px;font-weight:700;margin-bottom:5px}
+p,li{font-size:15px;line-height:1.72}
+.lead{font-size:16px;line-height:1.78}
+.muted{color:#5B6B74}.small{font-size:13px;line-height:1.65}
+.src{margin-top:16px;padding-top:11px;border-top:1px solid #EDE3CE;font-size:12.5px;line-height:1.65;color:#7A6F57}
+.tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;background:#EAF0EC;color:#2F6B7A;font-weight:600;letter-spacing:.1em;margin-bottom:10px}
+.icon{width:22px;height:22px;stroke:#2F6B7A;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cover-art{margin:6px 0 16px;border-radius:18px;background:linear-gradient(180deg,#DCEBEA 0%,#F3E9D2 78%);border:1px solid #E4D9C4;padding:18px 16px 12px}
+.path{display:flex;gap:8px;margin-top:16px}
+.path div{flex:1;background:#F7F1E1;border:1px solid #EDE3CE;border-radius:14px;padding:10px 8px;text-align:center;font-size:12.5px;line-height:1.5;color:#40525C}
+.path b{display:block;font-size:14px;color:#24313B;margin-bottom:2px}
+.toc-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;border:1px solid #EDE3CE;border-radius:16px;background:#FFFDF7;margin-bottom:9px;min-height:52px;transition:transform .15s cubic-bezier(.32,.72,0,1),background .2s}
+.toc-row:active{transform:scale(.98);background:#F7F1E1}
+.toc-row .no{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:19px;color:#D98E4A;font-weight:700;width:26px;text-align:center;flex:none}
+.toc-row .tt{flex:1}.toc-row .tt b{display:block;font-size:15px}.toc-row .tt span{font-size:12.5px;color:#5B6B74;line-height:1.5}
+.chev{color:#B9A87F;font-size:18px;flex:none}
+.wrow{display:flex;gap:12px;padding:11px 2px;border-bottom:1px dashed #EDE3CE;align-items:flex-start}
+.wrow:last-of-type{border-bottom:none}
+.wrow b{font-size:15px;white-space:nowrap}
+.map-card{border:1px solid #EDE3CE;border-radius:16px;padding:13px 14px;margin-bottom:10px;background:#FFFDF7;width:100%;text-align:left;transition:transform .15s cubic-bezier(.32,.72,0,1)}
+.map-card:active{transform:scale(.985)}
+.map-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.map-head b{font-size:16px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;background:#F1EAD8;color:#5B4E33;border-radius:999px;padding:4px 10px;line-height:1.5}
+.acc{border:1px solid #EDE3CE;border-radius:16px;margin-bottom:10px;overflow:hidden;background:#FFFDF7}
+.acc-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px;min-height:52px}
+.acc-btn b{flex:1;font-size:15.5px;line-height:1.45}
+.acc-btn .chev{transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.acc.open .acc-btn .chev{transform:rotate(90deg)}
+.acc-panel{display:none;padding:0 14px 14px}
+.acc.open .acc-panel{display:block}
+.acc-panel p{margin-bottom:9px}
+.feel{background:#F7F1E1;border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.65;margin-bottom:9px}
+.feel b{color:#8A6A2F}
+.try{margin:0 0 9px 18px}.try li{margin-bottom:6px}
+.helpbox{border-left:3px solid #D98E4A;background:#FBF4E4;border-radius:0 12px 12px 0;padding:9px 12px;font-size:14px;line-height:1.65}
+.helpbox b{color:#9A6420}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.box{background:#F7F1E1;border:1px solid #EDE3CE;border-radius:16px;padding:13px}
+.box .icon{margin-bottom:6px}
+.myth{border:1px solid #EDE3CE;border-radius:16px;padding:13px 14px;margin-bottom:10px}
+.myth .q{font-weight:700;margin-bottom:5px}
+.myth .a{font-size:14.5px;line-height:1.7;color:#3C4C55}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.choice{border:1.5px solid #E4D9C4;border-radius:16px;padding:14px 10px;min-height:76px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#FFFDF7;transition:transform .15s cubic-bezier(.32,.72,0,1),border-color .2s,background .2s}
+.choice:active{transform:scale(.97)}
+.choice.sel{border-color:#2F6B7A;background:#EAF0EC}
+.choice b{font-size:16px}.choice span{font-size:12.5px;color:#5B6B74;line-height:1.5;text-align:center}
+.feedback{display:none;background:#EAF0EC;border-radius:16px;padding:14px;font-size:14.5px;line-height:1.72}
+.feedback.show{display:block}
+.feedback b{color:#2F6B7A}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 20px;border-radius:999px;background:#2F6B7A;color:#FFFDF7;font-size:15px;font-weight:600;transition:transform .15s cubic-bezier(.32,.72,0,1),background .2s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:#F1EAD8;color:#40525C}
+.btn:disabled{opacity:.45}
+.seg{display:inline-flex;background:#F1EAD8;border-radius:999px;padding:3px;margin:10px 0}
+.seg button{padding:8px 18px;border-radius:999px;font-size:14px;min-height:40px;color:#5B6B74}
+.seg button.sel{background:#FFFDF7;color:#24313B;font-weight:700;box-shadow:0 1px 5px rgba(74,60,35,.18)}
+.breath-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+#breathCircle{width:148px;height:148px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#BFDCD6,#2F6B7A 78%);display:flex;align-items:center;justify-content:center;color:#FFFDF7;font-size:17px;font-weight:600;transition:transform 4s cubic-bezier(.32,.72,0,1);box-shadow:0 14px 34px rgba(47,107,122,.32)}
+#breathMeta{margin-top:14px;font-size:13.5px;color:#5B6B74;font-variant-numeric:tabular-nums;min-height:20px}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ground-step{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #EDE3CE;border-radius:16px;margin-bottom:9px;opacity:.55;transition:opacity .3s}
+.ground-step.now{opacity:1;border-color:#2F6B7A}
+.ground-step.done{opacity:.85;background:#EAF0EC}
+.ground-step .num{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:24px;font-weight:700;color:#D98E4A;width:28px;text-align:center;flex:none}
+.ground-step .gt{flex:1;font-size:14.5px;line-height:1.55}
+.dots{display:flex;gap:5px}
+.dot{width:26px;height:26px;border-radius:50%;border:1.5px solid #CBBd97;background:#FFFDF7;font-size:12px;color:#8A7A52;display:flex;align-items:center;justify-content:center;padding:0}
+.dot.on{background:#2F6B7A;border-color:#2F6B7A;color:#fff}
+.qcard{border:1px solid #EDE3CE;border-radius:16px;padding:14px;margin-bottom:11px}
+.qcard .qq{font-size:15.5px;font-weight:600;line-height:1.65;margin-bottom:10px}
+.qbtns{display:flex;gap:9px}
+.qbtns button{flex:1;min-height:46px;border:1.5px solid #E4D9C4;border-radius:12px;font-size:15px;background:#FFFDF7;transition:transform .15s}
+.qbtns button:active{transform:scale(.97)}
+.qbtns button.right{border-color:#2F6B7A;background:#EAF0EC;font-weight:700}
+.qbtns button.wrong{border-color:#D98E4A;background:#FBF4E4}
+.qexp{display:none;margin-top:10px;font-size:14px;line-height:1.7;color:#3C4C55}
+.qexp.show{display:block}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field .hint{font-size:12.5px;color:#5B6B74;font-weight:400}
+.field input,.field textarea{width:100%;border:1.5px solid #E4D9C4;border-radius:13px;padding:11px 13px;font-size:15px;background:#FFFDF7;line-height:1.6}
+.field textarea{resize:vertical;min-height:52px}
+.check-row{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;border:1px solid #EDE3CE;border-radius:16px;padding:13px 14px;margin-bottom:9px;background:#FFFDF7;transition:background .2s,transform .15s}
+.check-row:active{transform:scale(.99)}
+.check-row .cb{width:24px;height:24px;border-radius:7px;border:1.5px solid #CBBd97;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:1px}
+.check-row.on{background:#EAF0EC;border-color:#BFDCD6}
+.check-row.on .cb{background:#2F6B7A;border-color:#2F6B7A}
+.check-row b{display:block;font-size:15px;margin-bottom:2px}
+.check-row span{font-size:13.5px;color:#5B6B74;line-height:1.6}
+.faq{border-bottom:1px dashed #EDE3CE;padding:12px 2px}
+.faq:last-of-type{border-bottom:none}
+.faq .q{font-weight:700;margin-bottom:4px}
+.faq .a{font-size:14.5px;line-height:1.72;color:#3C4C55}
+.guide{background:linear-gradient(160deg,#2F6B7A,#24525E);color:#F4EFE2;border-radius:18px;padding:18px;margin:13px 0}
+.guide h3{color:#fff;font-size:17px}
+.guide p{font-size:14.5px;line-height:1.75}
+.guide .big{font-size:19px;font-weight:700;color:#F2C894}
+.alert{border:1.5px solid #D98E4A;background:#FBF4E4;border-radius:16px;padding:13px 14px;font-size:14.5px;line-height:1.72}
+.sum-card{background:linear-gradient(165deg,#FFFDF7,#F3E9D2);border:1.5px solid #E4D9C4;border-radius:18px;padding:18px;margin:13px 0}
+.sum-row{padding:9px 0;border-bottom:1px dashed #E4D9C4;font-size:14.5px;line-height:1.7}
+.sum-row:last-child{border-bottom:none}
+.sum-row b{color:#2F6B7A}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.navbtn{min-height:48px;padding:10px 22px;border-radius:999px;font-size:15px;font-weight:600;transition:transform .15s cubic-bezier(.32,.72,0,1)}
+.navbtn:active{transform:scale(.95)}
+#prevBtn{background:rgba(255,253,247,.9);border:1px solid #D8CBB0;color:#40525C}
+#nextBtn{background:#2F6B7A;color:#FFFDF7;box-shadow:0 8px 22px rgba(47,107,122,.35)}
+.navbtn:disabled{opacity:.4;box-shadow:none}
+#chapterLabel{flex:1;text-align:center;font-size:12.5px;color:#6B7A80;letter-spacing:.06em}
+ol.srclist{margin-left:20px}
+ol.srclist li{font-size:13.5px;line-height:1.7;margin-bottom:5px;color:#3C4C55}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 8.6 4.8 4.8 0 0 0 7 19z"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M17.5 15a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 4.6 4.8 4.8 0 0 0 7 15zM8 18l-1 2.5M12.5 18l-1 2.5M17 18l-1 2.5"/></symbol>
+<symbol id="i-storm" viewBox="0 0 24 24"><path d="M17.5 14a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 3.6 4.8 4.8 0 0 0 7 14zM12 14l-2.2 4h3L10.6 22"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2M12 3l2 2M12 21l-2-2M12 21l2-2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.8 4.7"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S4 15.3 4 9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.9-8 10.9z"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M3 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h7"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.6a7 7 0 0 1-5.9-3.3L4 13.6c-.5-1.1.9-2.2 1.9-1.4L8 13.8"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 10a5 5 0 0 1 10 0c0 3-2 4-3.4 5.2-.9.8-1.6 1.5-1.6 2.8a2.6 2.6 0 0 1-5.2 0M10 10a2 2 0 0 1 4 0c0 1.4-1 2-2 3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6h12M8.5 12h12M8.5 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/></symbol>
+</defs></svg>
+
+<canvas id="bg"></canvas>
+<header><span class="brand">情绪像天气</span><span class="hbtns"><button type="button" class="pill" id="tocBtn">目录</button></span></header>
+<div id="progressWrap"><div id="progressBar"></div></div>
+<main id="deck">
+<section class="slide" data-weather="rainbow" data-chapter="封面"><div class="card">
+<div class="cover-art">
+<svg viewBox="0 0 400 150" style="width:100%;display:block" aria-hidden="true">
+<circle cx="322" cy="42" r="24" fill="#F2C894"/><circle cx="322" cy="42" r="34" fill="none" stroke="#E8B87E" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M40 108a30 30 0 0 1 6-59 38 38 0 0 1 72-8 26 26 0 0 1 20 67z" fill="#FFFDF7" stroke="#D8CBB0"/>
+<path d="M62 122l-5 14M92 122l-5 14M122 122l-5 14" stroke="#2F6B7A" stroke-width="3" stroke-linecap="round"/>
+<path d="M196 96a22 22 0 0 1 4-43 28 28 0 0 1 53-6 19 19 0 0 1 15 49z" fill="#FFFDF7" stroke="#D8CBB0"/>
+<path d="M228 108l-7 13h10l-7 13" fill="none" stroke="#D98E4A" stroke-width="3" stroke-linejoin="round"/>
+<path d="M0 142q50-12 100 0t100 0 100 0 100 0" fill="none" stroke="#BFDCD6" stroke-width="3"/>
+</svg>
+<div class="kicker">大学生心理健康教育 · 心理科普微作品</div>
+<h1>情绪像天气</h1>
+<p class="lead" style="margin-top:8px">大学生常见困扰与情绪调节小卡片</p>
+</div>
+<p>考试赶进度、宿舍合不来、投简历没回音、半夜睡不着……大学里让人心里发堵的事，大多就是这些日常。这一组卡片把常见的压力来源一条条列出来，再配上几个能马上试的小练习。慢慢翻，不用一次看完。</p>
+<div class="path"><div><b>先看看</b>哪些事容易<br>让人难受</div><div><b>再识别</b>情绪在身体<br>和想法里的信号</div><div><b>练一练</b>呼吸、着陆<br>换个角度</div><div><b>找支持</b>什么时候求助<br>去哪里求助</div></div>
+<p class="small muted" style="margin-top:14px">武汉科技大学 · 共 23 屏，左右滑动或点下方按钮翻页</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="目录"><div class="card">
+<div class="kicker">怎么用这份小卡片</div><h2>目录</h2>
+<p style="margin-bottom:14px">不用从头读到尾。哪一类事正困扰你，就先点哪一类；想直接练呼吸，也可以跳过去。里面的选择和填写都只在这台手机的页面里运行，不上传、不保存。</p>
+<button type="button" class="toc-row" data-goto="3"><span class="no">一</span><span class="tt"><b>大学生常见压力来源</b><span>学业、未来、关系、生活、自我，五类 16 个具体场景</span></span><span class="chev">›</span></button><button type="button" class="toc-row" data-goto="9"><span class="no">二</span><span class="tt"><b>识别情绪信号</b><span>四个信号、三个误区，选一选你现在的天气</span></span><span class="chev">›</span></button><button type="button" class="toc-row" data-goto="12"><span class="no">三</span><span class="tt"><b>练习篇</b><span>呼吸、5-4-3-2-1、事实与想法、工作单、日常清单</span></span><span class="chev">›</span></button><button type="button" class="toc-row" data-goto="17"><span class="no">四</span><span class="tt"><b>求助篇</b><span>什么时候考虑求助、咨询是什么样、武科大心理中心指南</span></span><span class="chev">›</span></button><button type="button" class="toc-row" data-goto="21"><span class="no">五</span><span class="tt"><b>我的行动小结</b><span>把前面的选择汇总成一张小卡</span></span><span class="chev">›</span></button>
+<p class="small muted">先说清一句：这份作品是心理健康科普，不做诊断，也不代替专业咨询。难受得厉害的时候，请直接翻到求助篇。</p>
+</div></section><section class="slide" data-weather="rainbow" data-chapter="情绪像天气"><div class="card">
+<div class="kicker">先说清这个比喻</div><h2>情绪像天气，是什么意思</h2>
+<p>天气会变，情绪也会。上午还好好的，下午因为一条消息就低落下去，这很常见。把情绪比作天气，是为了方便描述自己现在的状态，好决定下一步做什么。</p>
+<p style="margin-top:8px">不过要说明白：<b>这只是个比喻</b>。它不是分类，更不是诊断。同一种感受在不同人身上可以完全不同，一天里变几次也正常。给感受起个名字，是为了看清它，不是给自己贴标签。</p>
+<div style="margin-top:12px"><div class="wrow"><svg class="icon"><use href="#i-sun"/></svg><b>晴</b><p>平静、专注、有劲头。适合推进需要专注的事，也记得留一点休息。</p></div><div class="wrow"><svg class="icon"><use href="#i-cloud"/></svg><b>多云</b><p>有点闷、提不起劲、注意力飘。可能累了，或者任务太大了。</p></div><div class="wrow"><svg class="icon"><use href="#i-rain"/></svg><b>雨</b><p>低落、想哭、想躲开。可以慢下来，找人聊聊也行。</p></div><div class="wrow"><svg class="icon"><use href="#i-storm"/></svg><b>雷暴</b><p>烦躁、心慌、坐不住。先让身体慢下来，再处理事情。</p></div><div class="wrow"><svg class="icon"><use href="#i-snow"/></svg><b>雪</b><p>麻木、发空、什么都不想做。先照顾吃、睡、活动这些基本需求。</p></div></div>
+<p class="src">依据：世界卫生组织《Doing What Matters in Times of Stress》（2020）中“为情绪腾出空间、留意当下”的练习思路；天气对应关系为本作品的表达方式。</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="压力来源总览"><div class="card">
+<div class="kicker">第一篇 · 常见压力来源</div><h2>哪些事容易让人心里发堵</h2>
+<p style="margin-bottom:12px">中国科学院心理研究所 2022 年的大学生调查显示，主要压力源是学业负担、与亲友分离（想念家人）和未来就业（不知道自己适合什么工作）。落到日常里，大概是下面这五类。点任意一类，直接跳过去看。</p>
+<button type="button" class="map-card" data-goto="4"><span class="map-head"><svg class="icon"><use href="#i-book"/></svg><b>一 · 学业篇</b><span class="chev">›</span></span><span class="chips"><span class="chip">复习进度赶不上计划</span><span class="chip">挂科，或者怕挂科</span><span class="chip">对专业没兴趣，想转专业</span></span></button><button type="button" class="map-card" data-goto="5"><span class="map-head"><svg class="icon"><use href="#i-compass"/></svg><b>二 · 未来篇</b><span class="chev">›</span></span><span class="chips"><span class="chip">考研还是考公，迟迟定不下来</span><span class="chip">实习和就业，投出去没回音</span><span class="chip">看着同学都有安排了</span></span></button><button type="button" class="map-card" data-goto="6"><span class="map-head"><svg class="icon"><use href="#i-users"/></svg><b>三 · 关系篇</b><span class="chev">›</span></span><span class="chips"><span class="chip">宿舍里合不来</span><span class="chip">恋爱里的争吵，或者刚分手</span><span class="chip">和家里沟通不畅，期待太重</span></span></button><button type="button" class="map-card" data-goto="7"><span class="map-head"><svg class="icon"><use href="#i-home"/></svg><b>四 · 生活篇</b><span class="chev">›</span></span><span class="chips"><span class="chip">熬夜，作息整个乱掉</span><span class="chip">刷手机停不下来</span><span class="chip">生活费不够，消费上跟人比较</span><span class="chip">对身材和长相不满意</span></span></button><button type="button" class="map-card" data-goto="8"><span class="map-head"><svg class="icon"><use href="#i-user"/></svg><b>五 · 自我篇</b><span class="chev">›</span></span><span class="chips"><span class="chip">孤独，适应不了新环境</span><span class="chip">总觉得自己不如别人</span><span class="chip">社团和学生工作忙不过来</span></span></button>
+<p class="small muted">下面每一类都写了具体场景、常见感受、可以试的小事，还有“什么时候别硬扛”。写的是常见困扰，不代表经历了这些事就一定会出问题。</p>
+<p class="src">依据：《中国科学报》2024 年 3 月 5 日对中科院心理所调研的报道；场景分类为本作品整理。</p>
+</div></section><section class="slide" data-weather="rain" data-chapter="学业篇"><div class="card">
+<div class="kicker">第一篇 · 一 / 五</div><h2>学业篇</h2>
+<p style="margin-bottom:14px">课表排满的时候，人很容易把一门课的进度，当成对自己的全部评价。先把事情拆开看。</p>
+<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-book"/></svg><b>复习进度赶不上计划</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>计划表列得挺满，执行起来总差一截。复习到第三章，发现前两章的公式又记混了，越翻越慌，干脆把书合上刷了半小时手机。</p><div class="feel"><b>常见感受：</b>焦虑、自责，或者干脆麻木——反正也看不完。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>把“复习完这门课”换成一个能在 25 分钟里做完的小块，比如只过一章的提纲。做完一块，划掉一块。</li><li>先看往年题和老师划的重点，时间不够时优先保住分值大的部分，这不丢人，是取舍。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>连续好几天一坐到书桌前就心慌、睡不着，靠自己调整节奏也缓不过来，可以去心理中心聊聊。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-book"/></svg><b>挂科，或者怕挂科</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>成绩出来那天，宿舍里有人欢呼，有人默默把手机扣在桌上。补考、重修、学分、绩点，一连串词跟着冒出来，越想越觉得自己完了。</p><div class="feel"><b>常见感受：</b>羞耻、沮丧，怕被家里问，也怕同学知道。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>先把事实弄清楚：补考时间、重修怎么选、会不会影响毕业。很多恐慌来自信息空白，教务处和辅导员那儿都有确切说法。</li><li>复盘只复盘方法：是没听懂、没复习，还是考试时太紧张？下次能改哪一处，写下来就行，不用写检讨。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果挂科之后长时间吃不下、睡不好，或者一想到上课就想躲，找个信任的人说说，或者去咨询。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-book"/></svg><b>对专业没兴趣，想转专业</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>上课听不懂也不想听，刷到别的专业的课表反而来劲。想转，又怕转不成；不转，又觉得四年要耗在这里。家里还可能不同意。</p><div class="feel"><b>常见感受：</b>迷茫、内疚，觉得自己当初选错了，又不敢轻易动。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>先查学校的转专业政策：时间、条件、名额，学院官网和教务处都有。信息到手，再谈纠结。</li><li>去旁听两节目标专业的课，或者找那个专业的学长学姐聊聊真实情况。想象中的专业和实际的课表，常常不是一回事。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>纠结到影响睡眠和日常上课，或者和家里谈崩了、情绪一直压着，可以找心理中心或辅导员聊聊怎么沟通。</div></div></div>
+<p class="small muted">点标题展开。每个场景最后都有一句“什么时候别硬扛”，那是提醒，不是判断标准。</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="未来篇"><div class="card">
+<div class="kicker">第一篇 · 二 / 五</div><h2>未来篇</h2>
+<p style="margin-bottom:14px">大三开始，聊天话题慢慢从“这门课难不难”变成“你以后打算怎么办”。答不上来的时候，心里容易发虚。</p>
+<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-compass"/></svg><b>考研还是考公，迟迟定不下来</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>图书馆里考研的人占了一排，朋友圈里有人晒考公打卡。自己资料买了两套，哪套都没翻完，每天都在“要不换一条路”里摇摆。</p><div class="feel"><b>常见感受：</b>怕选错、怕浪费一年，越比较越没底。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>把两条路的实际成本列出来：备考周期、录取比例大概什么水平、自己更受得了哪种日常。列完不一定立刻有答案，但至少不是空想。</li><li>给纠结设个截止日，比如两周。到期还没定，就先按更倾向的那条走，边走边看。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>摇摆到整夜睡不着、什么都学不进去，持续几周没有好转，建议找人聊聊，心理中心也可以。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-compass"/></svg><b>实习和就业，投出去没回音</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>简历改了五版，投出去像石沉大海。面试被问“你有什么优势”，出来之后在地铁上反复回放自己哪句话说错了。</p><div class="feel"><b>常见感受：</b>自我怀疑，觉得是不是自己太差了。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>把投递当成一个概率问题：记录投了多少、进了几轮面试。数据摆出来，就不会把每一次没回音都算到自己头上。</li><li>找学校的就业指导中心或学长学姐帮你看一次简历，很多学校有免费的简历门诊，具体看学校通知。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果求职受挫后情绪低落持续很久，连吃饭出门都不想动，别一个人闷着，找人聊聊或去咨询。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-compass"/></svg><b>看着同学都有安排了</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>室友保研了，同桌签了大厂，朋友圈里全是好消息。自己还没着落，刷完一圈手机，心情直接沉到底。</p><div class="feel"><b>常见感受：</b>羡慕里带着慌，还有点不好意思说出口的嫉妒。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>朋友圈只晒结果，不晒过程和运气。看到难受，就先少刷，物理上隔开比硬劝自己想开管用。</li><li>把注意力拉回自己的时间表：这周能推进的一件小事是什么？做完它，比盯着别人的进度实在。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>比较带来的低落如果持续影响学习和生活，或者开始回避所有社交，可以考虑去心理中心聊聊。</div></div></div>
+<p class="small muted">点标题展开。每个场景最后都有一句“什么时候别硬扛”，那是提醒，不是判断标准。</p>
+</div></section><section class="slide" data-weather="rain" data-chapter="关系篇"><div class="card">
+<div class="kicker">第一篇 · 三 / 五</div><h2>关系篇</h2>
+<p style="margin-bottom:14px">大学里大部分时间是和人住在一起、一起上课的。关系里的小摩擦，攒多了也会变成大心事。</p>
+<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-users"/></svg><b>宿舍里合不来</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>有人半夜打游戏开麦，有人早上六点起来背单词。空调开几度、卫生谁打扫、东西能不能借，全是小事，但天天发生。</p><div class="feel"><b>常见感受：</b>烦躁、委屈，又怕撕破脸，只能忍着。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>小事尽早说，而且说具体事，不说人。比如“十二点后能不能戴耳机”，比“你太吵了”容易被接受。</li><li>实在谈不拢，可以找辅导员或宿管协调，申请调宿也是正常渠道，不用觉得丢人。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>《中国国民心理健康发展报告（2023～2024）》的大学生调查发现，室友冲突越频繁，抑郁和焦虑风险比例越高；能得到室友支持的同学，风险比例相对低一些。如果宿舍关系已经严重影响睡眠和情绪，别硬扛，找辅导员或心理中心帮忙。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-users"/></svg><b>恋爱里的争吵，或者刚分手</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>消息回得慢了就开始胡思乱想，吵架时话赶话。分手之后更难受：歌单、食堂、教学楼，全是回忆，上课也走神。</p><div class="feel"><b>常见感受：</b>患得患失、难过、睡不好，食欲也跟着变。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>难过是正常的，不用急着“走出来”。先保证吃饭睡觉，找朋友陪着待一会儿，比一个人翻聊天记录强。</li><li>吵架时先停一停再回消息。情绪最冲的那几分钟说出的话，事后常常要花很久去补。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果分手后长时间情绪低落、吃不下睡不着，或者出现伤害自己的念头，马上联系身边的人，并考虑去心理中心或拨打心理援助热线 12356。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-users"/></svg><b>和家里沟通不畅，期待太重</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>电话里三句话离不开成绩和以后找什么工作。想说说自己的难处，又怕他们担心，最后只剩“挺好的，挂了”。</p><div class="feel"><b>常见感受：</b>压抑、内疚，觉得对不起家里的付出。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>可以先从小事报起：这周上了什么课、吃了什么。聊得顺了，再慢慢说难处，一次全倒出来容易变成争吵。</li><li>家里的期待和你的想法不一致，不等于谁错了。把你的计划说具体一点，他们往往更能接受。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果家庭压力让你长期喘不过气，或者家里发生重大变故（亲人离世、经济变故等）后情绪一直恢复不过来，可以去心理中心聊聊。</div></div></div>
+<p class="small muted">点标题展开。每个场景最后都有一句“什么时候别硬扛”，那是提醒，不是判断标准。</p>
+</div></section><section class="slide" data-weather="snow" data-chapter="生活篇"><div class="card">
+<div class="kicker">第一篇 · 四 / 五</div><h2>生活篇</h2>
+<p style="margin-bottom:14px">睡不好、手机停不下来、钱不够花——这些看起来是生活小事，累积起来对情绪的影响一点不小。</p>
+<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-home"/></svg><b>熬夜，作息整个乱掉</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>白天没精神，晚上睡不着。凌晨两点还在刷视频，早上第一节课在被窝里挣扎，一天就这么糊弄过去了，晚上又报复性熬夜。</p><div class="feel"><b>常见感受：</b>疲惫、烦躁，注意力涣散，情绪也更容易一点就着。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>不用一步到位调回十一点睡。先固定起床时间，哪怕前一晚睡得晚，早上也按点起，作息会慢慢往回挪。</li><li>美国 CDC 建议成年人每晚睡 7 小时以上，睡前半小时放下电子设备有助于入睡。可以先从睡前把手机放到够不着的地方试起。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果连续几周入睡困难或早醒，白天已经没法正常上课，可以去校医院或心理中心问问，睡不好别一直拖。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-home"/></svg><b>刷手机停不下来</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>本来只想看五分钟，回过神来一小时没了。短视频一条接一条，刷完心里空落落的，还耽误了正事，更自责。</p><div class="feel"><b>常见感受：</b>空虚、自责，越自责越想逃进手机里。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>给手机设个物理门槛：学习时放到包里或室友桌上，通知只留必要的。靠意志力硬扛，多数人扛不过算法。</li><li>刷之前先定个停下来的点，比如看完这三条就去洗澡。给自己留个出口，比发誓“再也不刷了”管用。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果刷手机已经严重挤占睡眠和学习，自己试了几次都控制不住，可以和心理中心的老师聊聊怎么调整。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-home"/></svg><b>生活费不够，消费上跟人比较</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>同学换了新手机、周末下馆子、假期去旅游。自己算着生活费过日子，聚餐去还是不去都要纠结半天，又不好意思说。</p><div class="feel"><b>常见感受：</b>自卑、拧巴，有时还会冲动消费，事后更难受。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>先把账算清楚：一个月固定花多少、能自由支配多少。心里有数，纠结会少很多。</li><li>聚餐之类的事，不想去可以直接说“这次我就不去了”，不用编理由。真正的朋友不会因为这个疏远你。家庭经济困难的同学可以了解一下学校的资助政策，辅导员那儿有确切信息。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果因为钱的事长期焦虑、自卑，甚至影响到吃饭和社交，找辅导员或心理中心聊聊，资助和情绪都可以谈。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-home"/></svg><b>对身材和长相不满意</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>刷到精修照片和健身打卡，再看看镜子里的自己，哪儿都不对劲。开始节食，或者干脆不想出门、不想拍照。</p><div class="feel"><b>常见感受：</b>自卑、焦虑，注意力总被外貌占着。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>社交平台上的照片大多修过，拿真实的自己去比精修图，本身就不公平。意识到这一点，难受会轻一些。</li><li>把目标从“变好看”换成“身体舒服”：规律吃饭、动一动、睡够。状态好了，人对自己的评价往往也会松动。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果对身材的在意已经影响到正常吃饭（比如长期刻意少吃、催吐）或不敢出门见人，请尽快找心理中心或医院聊聊，这值得认真对待。</div></div></div>
+<p class="small muted">点标题展开。每个场景最后都有一句“什么时候别硬扛”，那是提醒，不是判断标准。</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="自我篇"><div class="card">
+<div class="kicker">第一篇 · 五 / 五</div><h2>自我篇</h2>
+<p style="margin-bottom:14px">有些难受说不清来自哪儿：就是孤独，就是觉得自己不如别人，就是事情太多忙不过来。这些也都算数。</p>
+<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-user"/></svg><b>孤独，适应不了新环境</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>刚开学那阵最明显：食堂一个人吃饭，课间没人说话，晚上想家。看着别人三五成群，觉得自己是不是有问题。</p><div class="feel"><b>常见感受：</b>孤单、想家，怀疑自己是不是不合群。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>适应需要时间，多数人都是慢慢找到节奏的。《中国国民心理健康发展报告（2023～2024）》也发现，低年级学生的抑郁和焦虑风险高于高年级，这和刚进大学要适应新环境有关。</li><li>从低门槛的接触开始：社团、选修课、一起上自习。关系多数是在重复见面里慢慢熟起来的，不用一上来就交心。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果孤独感持续几个月，情绪一直低落、什么都提不起兴趣，可以去心理中心聊聊，这在新生里并不少见。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-user"/></svg><b>总觉得自己不如别人</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>绩点、竞赛、实习、才艺，样样有人比你强。课堂上不敢发言，怕说错；机会来了先想“我肯定不行”，然后眼睁睁看着别人报名。</p><div class="feel"><b>常见感受：</b>自卑、退缩，越退缩越觉得自己不行。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>比较的时候，人总拿自己的短板去比别人的长板。可以试着把比较对象换成上学期的自己：这半年多会了什么？</li><li>发言、报名这类事，先做小版本：小组讨论里说一句，先报个门槛低的活动。信心多半是做出来的，不是想出来的。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果自卑已经让你长期回避社交和机会，或者伴随持续的情绪低落，找心理中心聊聊会有帮助。</div></div></div><div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><svg class="icon"><use href="#i-user"/></svg><b>社团和学生工作忙不过来</b><span class="chev">›</span></button>
+<div class="acc-panel"><p>部门例会、活动策划、值班表，排得比课表还满。想退又怕辜负学长学姐的信任，硬撑着，学习和睡眠一起被挤掉。</p><div class="feel"><b>常见感受：</b>疲惫、烦躁，对当初喜欢的事也提不起劲。</div>
+<p><b>可以试的小事</b></p><ul class="try"><li>把手头的事列出来，分清哪些必须自己做、哪些可以交出去、哪些其实可以不做。忙，常常是没排过优先级。</li><li>退出或减少投入是正常选择，提前沟通、把交接做好就行。大学里学会说“不”，和学会做事一样重要。</li></ul>
+<div class="helpbox"><b>什么时候别硬扛：</b>如果忙到长期睡不好、情绪崩溃，或者身体出现明显不适，先减负，再考虑找辅导员或心理中心聊聊。</div></div></div>
+<p class="small muted">点标题展开。每个场景最后都有一句“什么时候别硬扛”，那是提醒，不是判断标准。</p>
+</div></section><section class="slide" data-weather="clear" data-chapter="识别情绪信号"><div class="card">
+<div class="kicker">第二篇 · 识别</div><h2>情绪会从四个地方冒头</h2>
+<p>难受的时候，人往往只说得出“烦”。其实情绪很少单独出现，它在身体、想法、行为里都留了痕迹。对照着看一遍，更容易找到能调整的入口。</p>
+<div class="grid2"><div class="box"><svg class="icon"><use href="#i-heart"/></svg><h3>身体</h3><p class="small">肩颈紧不紧？呼吸快不快？胃口和睡眠有没有变化？</p></div><div class="box"><svg class="icon"><use href="#i-eye"/></svg><h3>想法</h3><p class="small">脑子里反复出现的是哪句话？是事实，还是担心中的猜测？</p></div><div class="box"><svg class="icon"><use href="#i-hand"/></svg><h3>行为</h3><p class="small">在躲着复习、刷手机停不下来，还是熬夜硬撑？</p></div><div class="box"><svg class="icon"><use href="#i-moon"/></svg><h3>需要</h3><p class="small">此刻更需要休息、信息、支持，还是一个人待一会儿？</p></div></div>
+<p>试着用一句话说出来：“我现在有点紧张，肩膀很紧，脑子里总想着怕来不及，我需要先把计划列清楚。”说得越具体，下一步越好找。考试临近时任务集中、结果不确定、睡眠又被压缩，情绪起伏大并不奇怪，世卫组织也提到，在考试这类情境里感到紧张是常见的。</p>
+<p class="src">依据：WHO《Doing What Matters in Times of Stress》（2020）；WHO《压力》问答页。四栏拆分是本作品的整理方式。</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="误区与事实"><div class="card">
+<div class="kicker">第二篇 · 识别</div><h2>三个容易把人带偏的想法</h2>
+<div class="myth"><p class="q">误区：“紧张，说明我没复习好。”</p><p class="a">紧张更多说明你在意这次考试。复习充分的人也会紧张，光凭紧张判断不了准备得怎么样。</p></div><div class="myth"><p class="q">误区：“去心理中心，说明我很脆弱。”</p><p class="a">国家卫健委《心理健康素养十条》里写得很直白：出现心理问题积极求助，是负责任、有智慧的表现。咨询是学校给学生设的常规支持资源，和去校医院看感冒是一个道理。</p></div><div class="myth"><p class="q">误区：“放松练习必须立刻有效，不然就是没用。”</p><p class="a">呼吸、着陆这类练习的作用通常是慢慢来的，练几次才有感觉。一次没什么变化很正常，换一种方法也可以，不必跟自己较劲。</p></div>
+<p class="src">依据：WHO《压力》问答页；国家卫健委《心理健康素养十条》（2018）第三条。</p>
+</div></section><section class="slide" data-weather="clear" data-chapter="互动 · 现在的天气"><div class="card">
+<span class="tag">互动一</span><h2>选一选你现在的天气</h2>
+<p>凭第一感觉选一个最接近的，没有对错。选完会给你一句观察提示和一个下一步的小建议。</p>
+<div class="choices"><button type="button" class="choice" data-w="clear"><svg class="icon"><use href="#i-sun"/></svg><b>晴</b><span>平静、专注</span></button><button type="button" class="choice" data-w="cloudy"><svg class="icon"><use href="#i-cloud"/></svg><b>多云</b><span>有点闷、没劲</span></button><button type="button" class="choice" data-w="rain"><svg class="icon"><use href="#i-rain"/></svg><b>雨</b><span>低落、想躲开</span></button><button type="button" class="choice" data-w="storm"><svg class="icon"><use href="#i-storm"/></svg><b>雷暴</b><span>烦躁、心慌</span></button><button type="button" class="choice" data-w="snow"><svg class="icon"><use href="#i-snow"/></svg><b>雪</b><span>麻木、发空</span></button></div>
+<div class="feedback" id="weatherFb"></div>
+<p class="small muted" style="margin-top:12px">这个选择只在页面里运行，不上传、不记录，也不构成任何心理评估。</p>
+</div></section><section class="slide" data-weather="clear" data-chapter="互动 · 呼吸练习"><div class="card">
+<span class="tag">互动二</span><h2>让呼吸慢一点</h2>
+<p>找个舒服的姿势坐下，双脚平放在地上，肩膀放松。跟着圆圈走：吸气约 4 拍，呼气约 6 拍。不用追求立刻平静，以自己舒服为准。</p>
+<div style="text-align:center"><div class="seg" id="breathSeg"><button type="button" data-sec="60" class="sel">1 分钟</button><button type="button" data-sec="180">3 分钟</button></div></div>
+<div class="breath-wrap"><div id="breathCircle">准备</div><div id="breathMeta">选好时长，点开始</div></div>
+<div class="btnrow"><button type="button" class="btn" id="breathStart">开始</button><button type="button" class="btn ghost" id="breathReset">重置</button></div>
+<p class="small muted" style="margin-top:12px">如果头晕或不舒服，立即停下，恢复自然呼吸。</p>
+<p class="src">依据：NHS 放松呼吸指导；WHO（2020）着陆技巧。效果因人而异，本页不宣称治疗作用。</p>
+</div></section><section class="slide" data-weather="snow" data-chapter="互动 · 感官着陆"><div class="card">
+<span class="tag">互动三</span><h2>回到当下：5-4-3-2-1</h2>
+<p style="margin-bottom:12px">思绪跑得很远的时候，用感官把注意力拉回来。每找到一样，点亮一个圆点。找不到也没关系，数字只是个提醒，不必凑齐。</p>
+<div class="ground-step" data-n="5"><span class="num">5</span><svg class="icon"><use href="#i-eye"/></svg><span class="gt"><b>5 样能看见的</b><br><span class="muted small">比如桌角、窗外的树、墙上的钟</span></span><span class="dots"><button type="button" class="dot" aria-label="第1样">1</button><button type="button" class="dot" aria-label="第2样">2</button><button type="button" class="dot" aria-label="第3样">3</button><button type="button" class="dot" aria-label="第4样">4</button><button type="button" class="dot" aria-label="第5样">5</button></span></div><div class="ground-step" data-n="4"><span class="num">4</span><svg class="icon"><use href="#i-hand"/></svg><span class="gt"><b>4 样能摸到的</b><br><span class="muted small">比如椅子的扶手、衣服的布料</span></span><span class="dots"><button type="button" class="dot" aria-label="第1样">1</button><button type="button" class="dot" aria-label="第2样">2</button><button type="button" class="dot" aria-label="第3样">3</button><button type="button" class="dot" aria-label="第4样">4</button></span></div><div class="ground-step" data-n="3"><span class="num">3</span><svg class="icon"><use href="#i-ear"/></svg><span class="gt"><b>3 样能听见的</b><br><span class="muted small">比如空调声、远处的人声</span></span><span class="dots"><button type="button" class="dot" aria-label="第1样">1</button><button type="button" class="dot" aria-label="第2样">2</button><button type="button" class="dot" aria-label="第3样">3</button></span></div><div class="ground-step" data-n="2"><span class="num">2</span><svg class="icon"><use href="#i-wind"/></svg><span class="gt"><b>2 样能闻到的</b><br><span class="muted small">比如茶水的味道、纸张的味道</span></span><span class="dots"><button type="button" class="dot" aria-label="第1样">1</button><button type="button" class="dot" aria-label="第2样">2</button></span></div><div class="ground-step" data-n="1"><span class="num">1</span><svg class="icon"><use href="#i-heart"/></svg><span class="gt"><b>1 样能尝到的</b><br><span class="muted small">比如嘴里残留的茶味，或者喝一口水</span></span><span class="dots"><button type="button" class="dot" aria-label="第1样">1</button></span></div>
+<div class="feedback" id="groundFb"></div>
+<div class="btnrow"><button type="button" class="btn ghost" id="groundReset">重新开始</button></div>
+<p class="src">依据：NHS Oxford Health CAMHS《Ground yourself》（2024 年修订）。</p>
+</div></section><section class="slide" data-weather="rainbow" data-chapter="互动 · 事实与想法"><div class="card">
+<span class="tag">互动四</span><h2>这是事实，还是想法？</h2>
+<p style="margin-bottom:12px">很多烦恼，是把脑子里的“想法”当成了已经发生的“事实”。下面三句，点一点你觉得是哪种。这不是测验，不打分，也没有标准答案之外的结论。</p>
+<div class="qcard" data-answer="fact"><p class="qq">“这门课还有两章没复习完。”</p><div class="qbtns"><button type="button" data-a="fact">事实</button><button type="button" data-a="thought">想法</button></div><p class="qexp">这是事实：能观察、能核对，本身不带评价。</p></div><div class="qcard" data-answer="thought"><p class="qq">“我肯定来不及了，这次完了。”</p><div class="qbtns"><button type="button" data-a="fact">事实</button><button type="button" data-a="thought">想法</button></div><p class="qexp">这是想法：对未来的预测。“肯定”“完了”都不是已经发生的事。</p></div><div class="qcard" data-answer="thought"><p class="qq">“同学都复习三遍了，只有我不行。”</p><div class="qbtns"><button type="button" data-a="fact">事实</button><button type="button" data-a="thought">想法</button></div><p class="qexp">这是想法：我们并不知道每个人真实的进度，这是比较之后得出的结论。</p></div>
+<p class="src">依据：Gross（2002）认知重评研究综述；国家卫健委《心理健康素养十条》（2018）第十条“调整想法”。</p>
+</div></section><section class="slide" data-weather="clear" data-chapter="认知重评工作单"><div class="card">
+<span class="tag">动手写一写</span><h2>换个角度：三步工作单</h2>
+<p style="margin-bottom:12px">把刚才的方法用在自己身上。填的内容只在页面里显示，不上传、不保存。</p>
+<div class="field"><label>第一步 · 事实是什么？<span class="hint"> 只写能观察到的</span></label><input id="wsFact" type="text" placeholder="例：这门课还有两章没复习完"></div>
+<div class="field"><label>第二步 · 我现在的想法是？</label><input id="wsThought" type="text" placeholder="例：我肯定来不及了"></div>
+<div class="field"><label>第三步 · 还有别的解释吗？</label><input id="wsAlt" type="text" placeholder="例：时间有限，但可以先抓重点章节"></div>
+<div class="field"><label>我的下一步最小行动</label><input id="wsAction" type="text" placeholder="例：先用 25 分钟列出两章的提纲"></div>
+<div class="btnrow"><button type="button" class="btn" id="wsGen">生成我的下一步</button><button type="button" class="btn ghost" id="wsClear">清空</button></div>
+<div class="feedback" id="wsFb" style="margin-top:13px"></div>
+<p class="src">依据：认知重评指改变对情境的理解方式，从而改变它的情绪影响（Gross，2002）。</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="日常调节清单"><div class="card">
+<div class="kicker">第三篇 · 练习</div><h2>日常节奏，也是调节的一部分</h2>
+<p style="margin-bottom:12px">下面五条，点一点你这周能做到的。做到一部分就很好，不必全打勾。</p>
+<button type="button" class="check-row" data-label="睡个相对完整的觉"><span class="cb"></span><span><b>睡个相对完整的觉</b><span>CDC 建议成年人每晚睡 7 小时以上。固定作息、睡前半小时放下电子设备，都有助于入睡。</span></span></button><button type="button" class="check-row" data-label="动一动身体"><span class="cb"></span><span><b>动一动身体</b><span>WHO 建议成年人每周 150–300 分钟中等强度有氧活动。散步、拉伸也算，适量运动有益情绪健康。</span></span></button><button type="button" class="check-row" data-label="把任务切成小段"><span class="cb"></span><span><b>把任务切成小段</b><span>复习也好，找实习也好，拆小、排顺序，做完一段歇一会儿，比长时间硬撑可持续。</span></span></button><button type="button" class="check-row" data-label="和人保持联系"><span class="cb"></span><span><b>和人保持联系</b><span>和信任的同学、朋友或家人聊聊。蓝皮书的大学生调查发现，同学支持对心理健康的支持作用最大。</span></span></button><button type="button" class="check-row" data-label="规律吃饭喝水"><span class="cb"></span><span><b>规律吃饭喝水</b><span>忙起来也别长期空腹硬撑。保持日常作息，包括规律进餐，是世卫组织建议的减压方式之一。</span></span></button>
+<div class="feedback" id="checkFb"></div>
+<p class="src">依据：CDC 睡眠建议（2024）；WHO《身体活动与久坐行为指南》（2020）；WHO《压力》问答页；《中国国民心理健康发展报告（2023～2024）》大学生调查。</p>
+</div></section><section class="slide" data-weather="rain" data-chapter="什么时候考虑求助"><div class="card">
+<div class="kicker">第四篇 · 求助</div><h2>什么时候该找人聊聊了</h2>
+<p>不用等到“很严重”才求助。下面这些情况出现时，就可以考虑找信任的人，或者去学校心理中心：</p>
+<div style="margin:12px 0">
+<div class="wrow"><svg class="icon"><use href="#i-moon"/></svg><p><b>持续影响生活。</b>情绪低落、焦虑或失眠持续一两周以上，上课、吃饭、睡觉都受影响，自己调整也缓不过来。</p></div>
+<div class="wrow"><svg class="icon"><use href="#i-users"/></svg><p><b>开始躲着所有人。</b>不想出门、不想回消息，对以前喜欢的事也提不起兴趣。</p></div>
+<div class="wrow"><svg class="icon"><use href="#i-heart"/></svg><p><b>身体也跟着报警。</b>长期心慌、头痛、胃不舒服，去医院查了没什么大问题，但就是难受。</p></div>
+<div class="wrow"><svg class="icon"><use href="#i-compass"/></svg><p><b>遇到大事过不去。</b>亲人离世、家庭变故、被欺凌或骚扰、关系破裂之后，情绪一直恢复不过来。</p></div>
+</div>
+<p>求助不等于脆弱。国家卫健委《心理健康素养十条》说，出现心理问题积极求助，是负责任、有智慧的表现。教育部也要求高校建立心理咨询服务体系，这本来就是为学生准备的资源。</p>
+<div class="alert" style="margin-top:13px"><b>紧急情况：</b>如果出现伤害自己或他人的想法，或觉得无法保证自己的安全，请立即联系身边的人、辅导员或学校保卫处，必要时拨打 120 或 110。也可以拨打全国统一心理援助热线 <b>12356</b>。</div>
+<p class="src">依据：国家卫健委《心理健康素养十条》（2018）第三条；教育部《高等学校学生心理健康教育指导纲要》（2018）。</p>
+</div></section><section class="slide" data-weather="cloudy" data-chapter="咨询是什么样"><div class="card">
+<div class="kicker">第四篇 · 求助</div><h2>第一次去咨询之前，常问的几件事</h2>
+<div class="faq"><p class="q">去咨询，是不是说明我问题很严重？</p><p class="a">不是。很多人去咨询，聊的就是学业压力、宿舍关系、睡不好这些日常困扰。早点聊，往往比拖到撑不住再聊轻松。</p></div><div class="faq"><p class="q">我说的话，会被传到辅导员或家里吗？</p><p class="a">保密是心理咨询的基本原则。中国心理学会《临床与咨询心理学工作伦理守则》规定，咨询开始前要向来访者说明保密原则和它的限度。例外主要涉及安全：比如发现有伤害自己或他人的严重危险，或者法律规定必须披露的情况。具体细则以学校心理中心的说明为准，第一次去就可以直接问清楚。</p></div><div class="faq"><p class="q">我不知道该说什么，怎么办？</p><p class="a">不用提前准备好台词。带着“最近不太舒服”这一句去就行，咨询师会陪你慢慢梳理。实在紧张，可以提前在备忘录里记两三个想聊的点。</p></div><div class="faq"><p class="q">聊一次没什么感觉，是不是没用？</p><p class="a">一次咨询多半是先把情况理清楚，变化通常需要几次。如果几次之后还是觉得不合适，可以和中心沟通，看看能不能换一位老师，这很正常，不用不好意思。</p></div><div class="faq"><p class="q">收费吗？一次多久？</p><p class="a">各学校的规定不一样，这份作品不替学校承诺。预约之前通过公众号或中心公布的渠道问一句，就能得到确切答复。</p></div>
+<p class="src">依据：中国心理学会《临床与咨询心理学工作伦理守则》（第二版，2018）保密条款；国家卫健委《心理健康素养十条》（2018）。武科大心理中心的具体安排以其公布信息为准。</p>
+</div></section><section class="slide" data-weather="clear" data-chapter="预约指南 · 怎么约"><div class="card">
+<div class="kicker">第四篇 · 求助</div><h2>武科大心理中心预约指南</h2>
+<p style="margin-bottom:12px">想去聊聊的话，流程不复杂。学校外国语学院 2026 年的安全提示里写了：可以主动预约学校心理健康教育中心，关注公众号了解预约途径。</p>
+<div class="wrow"><span class="num" style="font-family:'Songti SC','Noto Serif CJK SC',serif;font-size:24px;font-weight:700;color:#D98E4A;width:28px;text-align:center;flex:none">1</span><p><b>关注公众号「武科大心灵小站」。</b>先在里面看预约入口和最新通知，开放时间、具体安排以公众号公布的为准。</p></div>
+<div class="wrow"><span class="num" style="font-family:'Songti SC','Noto Serif CJK SC',serif;font-size:24px;font-weight:700;color:#D98E4A;width:28px;text-align:center;flex:none">2</span><p><b>在系统里提前预约。</b>据中国教育在线 2022 年报道，学生通过学校心理健康教育管理系统提前预约。报道里提到功能空间每学期每人可预约 8 次、每次 30 分钟——这是 2022 年功能空间的使用规则，不等于心理咨询的次数，现在的规定请以公众号和系统里的最新说明为准。</p></div>
+<div class="wrow"><span class="num" style="font-family:'Songti SC','Noto Serif CJK SC',serif;font-size:24px;font-weight:700;color:#D98E4A;width:28px;text-align:center;flex:none">3</span><p><b>按预约时间过去。</b>地点在黄家湖校区教十一楼一楼。</p></div>
+<p class="small muted" style="margin-top:10px">下面几条是一般建议，不是学校规定：去之前可以想想主要想聊什么，不用想得很完整；提前几分钟到，心里不慌；临时去不了，提前在系统里取消，把时段留给别人。</p>
+<p class="src">依据：武汉科技大学外国语学院《2026年五一劳动节假期学生安全温馨提示》（2026 年 4 月 29 日）；中国教育在线 2022 年 5 月 25 日报道。</p>
+</div></section><section class="slide" data-weather="rainbow" data-chapter="预约指南 · 还能做什么"><div class="card">
+<div class="kicker">第四篇 · 求助</div><h2>除了咨询，中心还能做什么</h2>
+<p>心理中心不只是“有问题才去”的地方。据学校官网心理健康节的报道，中心有沉浸式音乐放松室、VR 太空舱室、运动减压室、舞动冥想室、绘画陶艺室等功能室，也提供心理咨询和团体心理辅导活动。2022 年的报道提到中心占地 1200 平方米、有 22 个功能室，包括沙盘室、宣泄室、陶绘室、减压室、冥想室等。</p>
+<p style="margin-top:8px">考试周压力大，去音乐放松室或运动减压室待一会儿，也是正经的调节方式。想参加团体辅导，可以留意公众号的活动通知。</p>
+<div class="guide">
+<h3>几个能直接用的号码</h3>
+<p>全国统一心理援助热线：<span class="big">12356</span>（国家卫健委 2024 年通知：每条热线每日服务不少于 18 小时）</p>
+<p>学校保卫处：<span class="big">027-68893272</span></p>
+<p>学校医院：<span class="big">027-68893219</span></p>
+</div>
+<div class="alert"><b>紧急情况：</b>如果出现伤害自己或他人的想法，或感到无法保证自己的安全，请立即联系身边的人、辅导员或学校保卫处，必要时拨打 120 或 110。</div>
+<p class="src">依据：武汉科技大学官网心理健康节报道；中国教育在线 2022 年报道；保卫处与校医院电话见外国语学院 2026 年安全提示；12356 服务时长见国家卫健委 2024 年 12 月 6 日通知。开放时间、咨询费用等未查到确切信息，具体以公众号最新通知为准。</p>
+</div></section><section class="slide" data-weather="rainbow" data-chapter="我的行动小结"><div class="card">
+<div class="kicker">第五篇 · 小结</div><h2>我的行动小结</h2>
+<p>这是把你刚才的选择汇总成的一张小卡。没填的部分会空着，回到前面补上，这里会自动更新。</p>
+<div class="sum-card" id="sumCard"></div>
+<p class="small muted">这张小卡只在页面里生成，不上传、不保存。想留着的话，可以截图存在手机里。</p>
+<div class="btnrow"><button type="button" class="btn ghost" data-goto="11">回去选天气</button><button type="button" class="btn ghost" data-goto="15">回去写工作单</button></div>
+</div></section><section class="slide" data-weather="snow" data-chapter="来源与致谢"><div class="card">
+<div class="kicker">最后</div><h2>来源与致谢</h2>
+<ol class="srclist"><li>世界卫生组织《Doing What Matters in Times of Stress》，2020。</li><li>世界卫生组织《压力》问答页（who.int）。</li><li>世界卫生组织《身体活动与久坐行为指南》，2020。</li><li>NHS Oxford Health CAMHS《Ground yourself》，2024 年修订。</li><li>NHS 放松呼吸指导材料。</li><li>美国疾病控制与预防中心（CDC）睡眠建议，2024。</li><li>国家卫生健康委员会《心理健康素养十条》，2018 年版。</li><li>教育部《高等学校学生心理健康教育指导纲要》，2018 年。</li><li>中国科学院心理研究所等《心理健康蓝皮书：中国国民心理健康发展报告（2023～2024）》，社会科学文献出版社，2025 年发布（大学生调查部分）。</li><li>《中国科学报》2024 年 3 月 5 日报道：中科院心理所调研称大学生主要压力来自学业负担、与亲友分离和未来就业等。</li><li>中国心理学会《临床与咨询心理学工作伦理守则》（第二版），2018（保密原则及例外）。</li><li>Gross, J. J. (2002). Emotion regulation: Affective, cognitive, and social consequences. Psychophysiology, 39, 281–291。</li><li>武汉科技大学外国语学院《2026年五一劳动节假期学生安全温馨提示》，2026 年 4 月 29 日（心理中心预约渠道与 12356 热线）。</li><li>中国教育在线《武汉科技大学举办心理健康教育“开放日”活动》，2022 年 5 月 25 日（中心地点、功能室与预约系统报道）。</li><li>武汉科技大学官网心理健康节报道（中心功能室与团体辅导，wust.edu.cn）。</li><li>国家卫生健康委员会《关于应用“12356”全国统一心理援助热线电话号码的通知》，2024 年 12 月 6 日（每条热线每日服务不少于 18 小时）。</li></ol>
+<p class="small" style="margin-top:12px">这份作品是心理健康科普，不提供诊断或治疗建议。里面的选择和填写只在本机页面运行，不上传、不保存。如果情绪困扰持续影响生活，请联系学校心理中心或专业机构。</p>
+<p class="small muted" style="margin-top:8px">开源致谢：天气背景与卡片效果改编自开源项目 mood-weather（作者 marikagura，MIT 许可证）；呼吸练习的互动形式参考开源项目 calmness（作者 remvze，MIT 许可证）。MIT 许可证全文见本文件内注释。文案与设计参考了开源的中文去 AI 味与前端设计 skill（Humanizer-zh、qu-ai-wei、frontend-design 等，均为 MIT 许可证）。</p>
+<p class="small muted" style="margin-top:8px">武汉科技大学 · 《大学生心理健康教育》心理科普微作品</p>
+</div></section>
+</main>
+<footer><button type="button" class="navbtn" id="prevBtn">上一页</button><span id="chapterLabel"></span><button type="button" class="navbtn" id="nextBtn">下一页</button></footer>
+<script>
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var deck=document.getElementById('deck'),idx=0;
+var chapterLabel=document.getElementById('chapterLabel'),progressBar=document.getElementById('progressBar');
+var prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn');
+var state={weather:'',weatherName:'',action:'',checks:[]};
+function go(n){idx=Math.max(0,Math.min(slides.length-1,n));
+ deck.style.transform='translateX(-'+(idx*100)+'%)';
+ slides.forEach(function(s,i){s.classList.toggle('active',i===idx);});
+ chapterLabel.textContent=slides[idx].dataset.chapter+' · '+(idx+1)+' / '+slides.length;
+ progressBar.style.width=((idx+1)/slides.length*100)+'%';
+ prevBtn.disabled=idx===0;nextBtn.disabled=idx===slides.length-1;
+ setWeather(slides[idx].dataset.weather||'clear');
+ if(slides[idx].dataset.chapter.indexOf('呼吸')===-1)stopBreath(false);
+ if(idx===21)renderSummary();
+ var card=slides[idx].querySelector('.card');if(card)card.scrollTop=0;}
+prevBtn.onclick=function(){go(idx-1)};nextBtn.onclick=function(){go(idx+1)};
+document.getElementById('tocBtn').onclick=function(){go(1)};
+document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){go(parseInt(b.dataset.goto,10))}});
+document.addEventListener('keydown',function(e){
+ if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(idx+1)}
+ if(e.key==='ArrowLeft')go(idx-1);});
+var tx=null,ty=null;
+deck.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+deck.addEventListener('touchend',function(e){if(tx===null)return;
+ var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+ if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.4){go(idx+(dx<0?1:-1))}},{passive:true});
+/* 折叠 */
+document.querySelectorAll('.acc-btn').forEach(function(b){b.onclick=function(){
+ var acc=b.parentElement,open=acc.classList.contains('open');
+ acc.parentElement.querySelectorAll('.acc').forEach(function(a){a.classList.remove('open');a.querySelector('.acc-btn').setAttribute('aria-expanded','false')});
+ if(!open){acc.classList.add('open');b.setAttribute('aria-expanded','true')}}});
+/* 天气选择 */
+var WEATHER_FB={
+ clear:['晴','状态不错，适合推进需要专注的事，也别把休息全砍掉。','挑一件最重要的任务，先专注 25 分钟。'],
+ cloudy:['多云','提不起劲，常常是累了，或者任务大得不知道从哪下手。','把任务切到最小一步，或者先出门散步十分钟。'],
+ rain:['雨','低落的时候，不必强迫自己立刻振作起来。','给信任的人发条消息，或者做后面的感官练习，陪自己待一会儿。'],
+ storm:['雷暴','身体紧绷的时候，硬想办法只会更烦。','先试试呼吸练习，或者离开座位走动一下、喝口水。'],
+ snow:['雪','麻木发空，有时是长时间紧绷之后的“省电模式”。','先补上吃、睡、活动。如果持续多日影响生活，可以去心理中心聊聊。']};
+document.querySelectorAll('.choice').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('.choice').forEach(function(x){x.classList.remove('sel')});
+ b.classList.add('sel');var w=b.dataset.w,f=WEATHER_FB[w];
+ state.weather=w;state.weatherName=f[0];
+ var fb=document.getElementById('weatherFb');
+ fb.innerHTML='<b>'+f[0]+'。</b>'+f[1]+'<br><b>下一步可以试：</b>'+f[2];
+ fb.classList.add('show');setWeather(w);}});
+
+/* 呼吸 */
+var breathTotal=60,breathLeft=60,breathTimer=null,breathPhaseTimer=null,breathRounds=0,breathRunning=false;
+var circle=document.getElementById('breathCircle'),meta=document.getElementById('breathMeta'),startBtn=document.getElementById('breathStart');
+document.querySelectorAll('#breathSeg button').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('#breathSeg button').forEach(function(x){x.classList.remove('sel')});
+ b.classList.add('sel');breathTotal=parseInt(b.dataset.sec,10);resetBreath();}});
+function fmt(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function breathPhase(inhale){
+ if(!breathRunning)return;
+ circle.style.transitionDuration=(inhale?4:6)+'s';
+ circle.style.transform=inhale?'scale(1.28)':'scale(1)';
+ circle.textContent=inhale?'吸气':'呼气';
+ breathPhaseTimer=setTimeout(function(){
+   if(!inhale)breathRounds++;
+   breathPhase(!inhale);},inhale?4000:6000);}
+function tickMeta(){meta.textContent='剩余 '+fmt(Math.max(0,breathLeft))+' · 已完成 '+breathRounds+' 轮'}
+function startBreath(){
+ if(breathRunning){stopBreath(true);return}
+ breathRunning=true;startBtn.textContent='暂停';tickMeta();breathPhase(true);
+ breathTimer=setInterval(function(){breathLeft--;tickMeta();
+   if(breathLeft<=0){stopBreath(false);circle.textContent='完成';
+     meta.textContent='做完了 '+breathRounds+' 轮。感觉一下现在的肩膀和呼吸，和刚才有什么不一样。';
+     startBtn.textContent='再来一次';breathLeft=breathTotal;breathRounds=0;}},1000);}
+function stopBreath(paused){
+ if(breathTimer)clearInterval(breathTimer);
+ if(breathPhaseTimer)clearTimeout(breathPhaseTimer);
+ breathTimer=null;breathPhaseTimer=null;
+ if(breathRunning&&paused){circle.textContent='暂停';startBtn.textContent='继续'}
+ breathRunning=false;}
+function resetBreath(){stopBreath(false);breathLeft=breathTotal;breathRounds=0;
+ circle.style.transitionDuration='.6s';circle.style.transform='scale(1)';
+ circle.textContent='准备';meta.textContent='选好时长，点开始';startBtn.textContent='开始';}
+startBtn.onclick=startBreath;
+document.getElementById('breathReset').onclick=resetBreath;
+/* 着陆 */
+var gSteps=[].slice.call(document.querySelectorAll('.ground-step'));
+function refreshGround(){
+ var firstOpen=-1;
+ gSteps.forEach(function(s,i){
+  var on=s.querySelectorAll('.dot.on').length,n=parseInt(s.dataset.n,10);
+  s.classList.toggle('done',on>=n);
+  if(on<n&&firstOpen===-1)firstOpen=i;});
+ gSteps.forEach(function(s,i){s.classList.toggle('now',i===firstOpen)});
+ var fb=document.getElementById('groundFb');
+ if(firstOpen===-1){fb.innerHTML='<b>做完了。</b>注意一下：现在的呼吸、肩膀，和刚开始时比，有没有什么不一样。不用评判，留意到就好。';fb.classList.add('show')}
+ else fb.classList.remove('show');}
+gSteps.forEach(function(s){s.querySelectorAll('.dot').forEach(function(d){
+ d.onclick=function(){d.classList.toggle('on');refreshGround()}})});
+document.getElementById('groundReset').onclick=function(){
+ document.querySelectorAll('.dot.on').forEach(function(d){d.classList.remove('on')});refreshGround()};
+refreshGround();
+/* 事实与想法 */
+document.querySelectorAll('.qcard').forEach(function(card){
+ card.querySelectorAll('.qbtns button').forEach(function(b){b.onclick=function(){
+  card.querySelectorAll('.qbtns button').forEach(function(x){x.classList.remove('right','wrong')});
+  b.classList.add(b.dataset.a===card.dataset.answer?'right':'wrong');
+  card.querySelector('.qexp').classList.add('show');}});});
+/* 工作单 */
+document.getElementById('wsGen').onclick=function(){
+ var fact=document.getElementById('wsFact').value.trim(),
+     alt=document.getElementById('wsAlt').value.trim(),
+     act=document.getElementById('wsAction').value.trim(),
+     fb=document.getElementById('wsFb');
+ if(!fact&&!act){fb.innerHTML='先填第一步和最后一步就行，中间两步可以慢慢想。';fb.classList.add('show');return}
+ state.action=act;
+ fb.innerHTML='<b>我的下一步行动</b><br>事实是：'+(fact||'（还没填）')+'。'+(alt?'换个角度看：'+alt+'。':'')+'接下来我先做这一小步：<b>'+(act||'（还没填）')+'</b>。';
+ fb.classList.add('show');};
+document.getElementById('wsClear').onclick=function(){
+ ['wsFact','wsThought','wsAlt','wsAction'].forEach(function(id){document.getElementById(id).value=''});
+ state.action='';document.getElementById('wsFb').classList.remove('show');};
+/* 清单 */
+document.querySelectorAll('.check-row').forEach(function(r){r.onclick=function(){
+ r.classList.toggle('on');
+ r.querySelector('.cb').textContent=r.classList.contains('on')?'✓':'';
+ state.checks=[].slice.call(document.querySelectorAll('.check-row.on')).map(function(x){return x.dataset.label});
+ var fb=document.getElementById('checkFb'),n=state.checks.length;
+ fb.innerHTML=n===0?'一条都还没选，也没关系，看看哪条最容易做到。':
+  '选了 <b>'+n+'</b> 条。这周先把这'+(n>1?'几':'一')+'条做稳，比五条全上、两天就放弃强。';
+ fb.classList.add('show');}});
+/* 小结 */
+function renderSummary(){
+ var el=document.getElementById('sumCard');
+ var rows=[];
+ rows.push('<div class="sum-row"><b>我现在的天气：</b>'+(state.weatherName||'还没选（去互动一选一选）')+'</div>');
+ rows.push('<div class="sum-row"><b>我的下一步最小行动：</b>'+(state.action||'还没写（去工作单填一填）')+'</div>');
+ rows.push('<div class="sum-row"><b>这周想做到的日常小事：</b>'+(state.checks.length?state.checks.join('、'):'还没选（去日常清单勾一勾）')+'</div>');
+ rows.push('<div class="sum-row"><b>需要支持时：</b>公众号「武科大心灵小站」了解心理中心预约；全国统一心理援助热线 12356。</div>');
+ el.innerHTML=rows.join('');}
+/* 天气背景（改编自 mood-weather 的色板思路，浅色纸面版） */
+var SKY={clear:['#DCEBEA','#F5EFE3'],cloudy:['#E3E6DF','#F5EFE3'],rain:['#D8E2E4','#EFEAD9'],
+ storm:['#D5DCE2','#EFE6D2'],snow:['#E8EEF2','#F7F3E8'],rainbow:['#DCEBEA','#F6EBD4']};
+var cv=document.getElementById('bg'),ctx=cv.getContext('2d'),curWeather='clear',parts=[];
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resize(){cv.width=innerWidth;cv.height=innerHeight}
+addEventListener('resize',resize);resize();
+function setWeather(w){curWeather=SKY[w]?w:'clear';initParts()}
+function initParts(){parts=[];var n=reduced?0:(curWeather==='rain'||curWeather==='storm'?70:curWeather==='snow'?50:26);
+ for(var i=0;i<n;i++)parts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+  r:1+Math.random()*2.2,s:.4+Math.random()*1.1,o:.12+Math.random()*.3});}
+function draw(){var g=ctx.createLinearGradient(0,0,0,cv.height);
+ g.addColorStop(0,SKY[curWeather][0]);g.addColorStop(1,SKY[curWeather][1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+ if(curWeather==='rainbow'){var cols=['#E8A0A0','#F2C894','#EFE3A0','#A8CDB5','#9FC3D8'];
+  cols.forEach(function(c,i){ctx.beginPath();ctx.strokeStyle=c;ctx.globalAlpha=.4;ctx.lineWidth=9;
+   ctx.arc(cv.width*.82,cv.height*.16,120+i*11,Math.PI*.95,Math.PI*1.95);ctx.stroke();});ctx.globalAlpha=1}
+ parts.forEach(function(p){ctx.beginPath();ctx.globalAlpha=p.o;
+  if(curWeather==='rain'||curWeather==='storm'){ctx.strokeStyle='#5E8B99';ctx.lineWidth=1.2;
+   ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+11);ctx.stroke();p.y+=p.s*7;p.x-=1}
+  else{ctx.fillStyle=curWeather==='snow'?'#FFFFFF':'#D9A45B';
+   ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();p.y+=p.s*(curWeather==='snow'?.7:.25);p.x+=Math.sin(p.y*.02)*.4}
+  if(p.y>cv.height+14){p.y=-14;p.x=Math.random()*cv.width}});
+ ctx.globalAlpha=1;requestAnimationFrame(draw);}
+go(0);draw();
+</script>
+</body>
+</html>
